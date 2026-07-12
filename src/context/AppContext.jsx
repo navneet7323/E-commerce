@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState } from "react";
 
 export const AppContext = createContext();
 
@@ -11,20 +11,28 @@ export const AppProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
 
   // Filter and Search State
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedSubCategory, setSelectedSubCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedSubCategory, setSelectedSubCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Cart Drawer open/close state
+  // Drawers and Modal Visibility States
   const [isCartOpen, setIsCartOpen] = useState(false);
-  // Auth Modal open/close state
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  // Orders History state
+
+  // Orders History State
   const [orders, setOrders] = useState([]);
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
 
-  // Simulate persistent login state if needed, let's keep it simple
-  const login = (email, name = 'Jane Doe') => {
+  // Address and Checkout Form State
+  const [shippingAddress, setShippingAddress] = useState({
+    fullName: "",
+    phone: "",
+    street: "",
+    city: "",
+    zipCode: "",
+  });
+
+  const login = (email, name = "Jane Doe") => {
     setIsLoggedIn(true);
     setUser({ name, email });
     setIsAuthOpen(false);
@@ -33,18 +41,26 @@ export const AppProvider = ({ children }) => {
   const logout = () => {
     setIsLoggedIn(false);
     setUser(null);
-    setCartItems([]); // Optional: clear cart on logout
-    setOrders([]); // Clear order history on logout
+    setCartItems([]);
+    setOrders([]);
     setIsOrdersOpen(false);
+    setShippingAddress({
+      fullName: "",
+      phone: "",
+      street: "",
+      city: "",
+      zipCode: "",
+    });
   };
 
-  // Cart actions
   const addToCart = (product) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((item) => item.id === product.id);
       if (existingItem) {
         return prevItems.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
         );
       }
       return [...prevItems, { ...product, quantity: 1 }];
@@ -52,7 +68,9 @@ export const AppProvider = ({ children }) => {
   };
 
   const removeFromCart = (productId) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== productId));
+    setCartItems((prevItems) =>
+      prevItems.filter((item) => item.id !== productId),
+    );
   };
 
   const updateQuantity = (productId, newQty) => {
@@ -62,8 +80,8 @@ export const AppProvider = ({ children }) => {
     }
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === productId ? { ...item, quantity: newQty } : item
-      )
+        item.id === productId ? { ...item, quantity: newQty } : item,
+      ),
     );
   };
 
@@ -71,11 +89,10 @@ export const AppProvider = ({ children }) => {
     setCartItems([]);
   };
 
-  // Filter setters
   const selectCategory = (category) => {
     setSelectedCategory(category);
-    setSelectedSubCategory('All'); // Reset subcategory filter when main category changes
-    setSearchQuery(''); // Reset search when clicking direct categories
+    setSelectedSubCategory("All");
+    setSearchQuery("");
   };
 
   const selectSubCategory = (subCategory) => {
@@ -107,7 +124,9 @@ export const AppProvider = ({ children }) => {
         orders,
         setOrders,
         isOrdersOpen,
-        setIsOrdersOpen
+        setIsOrdersOpen,
+        shippingAddress,
+        setShippingAddress,
       }}
     >
       {children}

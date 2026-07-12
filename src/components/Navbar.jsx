@@ -1,5 +1,5 @@
-import React, { useContext, useState } from 'react';
-import { AppContext } from '../context/AppContext';
+import React, { useContext, useState } from "react";
+import { AppContext } from "../context/AppContext";
 
 export const Navbar = () => {
   const {
@@ -14,108 +14,93 @@ export const Navbar = () => {
     setSearchQuery,
     setIsCartOpen,
     setIsAuthOpen,
-    setIsOrdersOpen
+    setIsOrdersOpen,
   } = useContext(AppContext);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const categories = [
+    { name: "Men", subs: ["Casual", "Ethnic", "Activewear", "Eyewear"] },
     {
-      name: 'Men',
-      subs: ['Casual', 'Ethnic', 'Activewear', 'Eyewear']
+      name: "Women",
+      subs: ["Casual", "Ethnic", "Activewear", "Sleepwear", "Eyewear"],
     },
-    {
-      name: 'Women',
-      subs: ['Casual', 'Ethnic', 'Activewear', 'Sleepwear', 'Eyewear']
-    },
-    {
-      name: 'Kids',
-      subs: ['Daily Wear', 'Activewear']
-    },
-    {
-      name: 'Home',
-      subs: ['Daily Wear', 'Casual']
-    },
-    {
-      name: 'Beauty',
-      subs: ['Daily Wear']
-    }
+    { name: "Kids", subs: ["Daily Wear", "Activewear"] },
+    { name: "Home", subs: ["Daily Wear", "Casual"] },
+    { name: "Beauty", subs: ["Daily Wear"] },
   ];
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
-  const handleCategoryClick = (catName) => {
-    setSelectedCategory(catName);
-    setMobileMenuOpen(false);
-  };
-
-  const handleSubCategoryClick = (catName, subName) => {
-    setSelectedCategory(catName);
-    setSelectedSubCategory(subName);
-    setMobileMenuOpen(false);
-  };
-
-  const handleSearchChange = (e) => {
-    setSearchQuery(e.target.value);
-  };
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
-
   return (
     <header className="navbar-container">
       <div className="navbar-wrapper">
-        {/* Mobile Hamburger Menu Toggle */}
-        <button 
-          className="mobile-menu-toggle" 
-          onClick={toggleMobileMenu}
-          aria-label="Toggle Navigation Menu"
+        <button
+          className="mobile-menu-toggle"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
-          <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
-          <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
-          <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
+          <span className={`bar ${mobileMenuOpen ? "open" : ""}`}></span>
+          <span className={`bar ${mobileMenuOpen ? "open" : ""}`}></span>
+          <span className={`bar ${mobileMenuOpen ? "open" : ""}`}></span>
         </button>
 
-        {/* Logo Section */}
-        <div className="logo-section" onClick={() => setSelectedCategory('All')}>
+        <div
+          className="logo-section"
+          onClick={() => setSelectedCategory("All")}
+        >
           <div className="myntra-logo">
             <span className="logo-m">S</span>
             <span className="logo-text">hopPulse</span>
           </div>
         </div>
 
-        {/* Navigation Categories */}
-        <nav className={`nav-menu ${mobileMenuOpen ? 'mobile-open' : ''}`}>
+        <nav className={`nav-menu ${mobileMenuOpen ? "mobile-open" : ""}`}>
           <div className="mobile-menu-header">
             <h3>Categories</h3>
-            <button className="close-btn" onClick={() => setMobileMenuOpen(false)}>&times;</button>
+            <button
+              className="close-btn"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              &times;
+            </button>
           </div>
           <ul className="nav-list">
             {categories.map((cat) => (
-              <li 
-                key={cat.name} 
-                className={`nav-item dropdown ${selectedCategory === cat.name ? 'active' : ''}`}
+              <li
+                key={cat.name}
+                className={`nav-item dropdown ${selectedCategory === cat.name ? "active" : ""}`}
               >
-                <button 
+                <button
                   className="nav-link"
-                  onClick={() => handleCategoryClick(cat.name)}
+                  onClick={() => {
+                    setSelectedCategory(cat.name);
+                    setMobileMenuOpen(false);
+                  }}
                 >
                   {cat.name}
                 </button>
-                {/* Hover Dropdown */}
                 <div className="dropdown-menu">
                   <div className="dropdown-grid">
                     <div className="dropdown-column">
-                      <h4 onClick={() => handleCategoryClick(cat.name)} className="dropdown-header">
+                      <h4
+                        onClick={() => {
+                          setSelectedCategory(cat.name);
+                          setMobileMenuOpen(false);
+                        }}
+                        className="dropdown-header"
+                      >
                         Shop {cat.name}
                       </h4>
                       <ul>
                         {cat.subs.map((sub) => (
                           <li key={sub}>
                             <button
-                              onClick={() => handleSubCategoryClick(cat.name, sub)}
+                              onClick={() => {
+                                setSelectedCategory(cat.name);
+                                setSelectedSubCategory(sub);
+                                setMobileMenuOpen(false);
+                              }}
                               className="dropdown-link"
                             >
                               {sub}
@@ -130,15 +115,21 @@ export const Navbar = () => {
             ))}
             <li className="nav-item mobile-only">
               {isLoggedIn ? (
-                <button onClick={logout} className="nav-link logout-btn-mobile">Logout ({user.name})</button>
+                <button onClick={logout} className="nav-link logout-btn-mobile">
+                  Logout ({user.name})
+                </button>
               ) : (
-                <button onClick={() => setIsAuthOpen(true)} className="nav-link login-btn-mobile">Login / Signup</button>
+                <button
+                  onClick={() => setIsAuthOpen(true)}
+                  className="nav-link login-btn-mobile"
+                >
+                  Login / Signup
+                </button>
               )}
             </li>
           </ul>
         </nav>
 
-        {/* Search Bar Section */}
         <div className="search-section">
           <div className="search-bar-wrapper">
             <span className="search-icon">🔍</span>
@@ -146,19 +137,22 @@ export const Navbar = () => {
               type="text"
               placeholder="Search for products, brands and more"
               value={searchQuery}
-              onChange={handleSearchChange}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
             />
             {searchQuery && (
-              <button className="search-clear-btn" onClick={() => setSearchQuery('')}>&times;</button>
+              <button
+                className="search-clear-btn"
+                onClick={() => setSearchQuery("")}
+              >
+                &times;
+              </button>
             )}
           </div>
         </div>
 
-        {/* Action Buttons Section (Profile, Cart) */}
         <div className="actions-section">
-          {/* Profile Dropdown */}
-          <div 
+          <div
             className="action-item profile-dropdown-container"
             onMouseEnter={() => setProfileDropdownOpen(true)}
             onMouseLeave={() => setProfileDropdownOpen(false)}
@@ -174,16 +168,38 @@ export const Navbar = () => {
                     <p className="welcome-msg">Welcome, {user.name}!</p>
                     <p className="user-email">{user.email}</p>
                     <hr />
-                    <button className="dropdown-action-btn" onClick={() => setIsOrdersOpen(true)}>Orders</button>
-                    <button className="dropdown-action-btn logout" onClick={logout}>
+                    <button
+                      className="dropdown-action-btn"
+                      onClick={() => {
+                        setIsOrdersOpen(true);
+                        setProfileDropdownOpen(false);
+                      }}
+                    >
+                      Orders
+                    </button>
+                    <button
+                      className="dropdown-action-btn logout"
+                      onClick={() => {
+                        logout();
+                        setProfileDropdownOpen(false);
+                      }}
+                    >
                       Logout
                     </button>
                   </div>
                 ) : (
                   <div className="user-info-box">
                     <p className="welcome-msg">Welcome</p>
-                    <p className="sub-msg">To access account and manage orders</p>
-                    <button className="login-signup-btn" onClick={() => setIsAuthOpen(true)}>
+                    <p className="sub-msg">
+                      To access account and manage orders
+                    </p>
+                    <button
+                      className="login-signup-btn"
+                      onClick={() => {
+                        setIsAuthOpen(true);
+                        setProfileDropdownOpen(false);
+                      }}
+                    >
                       LOGIN / SIGNUP
                     </button>
                   </div>
@@ -192,12 +208,13 @@ export const Navbar = () => {
             )}
           </div>
 
-          {/* Cart Section */}
           <div className="action-item" onClick={() => setIsCartOpen(true)}>
             <div className="action-trigger cart-trigger">
               <div className="icon-badge-wrapper">
                 <span className="action-icon">🛒</span>
-                {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                {cartCount > 0 && (
+                  <span className="cart-badge">{cartCount}</span>
+                )}
               </div>
               <span className="action-label">Bag</span>
             </div>

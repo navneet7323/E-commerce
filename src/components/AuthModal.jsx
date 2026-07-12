@@ -1,39 +1,71 @@
-import React, { useState, useContext } from 'react';
-import { AppContext } from '../context/AppContext';
+import React, { useState, useContext } from "react";
+import { AppContext } from "../context/AppContext";
 
 export const AuthModal = () => {
   const { isAuthOpen, setIsAuthOpen, login } = useContext(AppContext);
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   if (!isAuthOpen) return null;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!email || !password || (isRegistering && !name)) {
-      setError('Please fill in all fields.');
-      return;
-    }
-    
-    // Simple validation pattern
-    if (!/\S+@\S+\.\S+/.test(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    setError('');
-    login(email, isRegistering ? name : email.split('@')[0]);
+  // Helper to completely reset form state
+  const resetForm = () => {
+    setEmail("");
+    setName("");
+    setPassword("");
+    setError("");
   };
 
-  const handleQuickLogin = () => {
-    login('guest@example.com', 'Navneet');
+  const handleClose = () => {
+    resetForm();
+    setIsAuthOpen(false);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // 1. Check for empty fields
+    if (!email.trim() || !password.trim() || (isRegistering && !name.trim())) {
+      setError("Please fill in all fields.");
+      return;
+    }
+
+    // 2. Email formatting validation
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    // 3. Password length validation
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      return;
+    }
+
+    try {
+      setError("");
+      // Using await in case your context login handles async API calls
+      await login(email, isRegistering ? name : email.split("@")[0]);
+      handleClose(); // Close modal and clear fields on success
+    } catch (err) {
+      setError(err.message || "Authentication failed. Please try again.");
+    }
+  };
+
+  const handleQuickLogin = async () => {
+    try {
+      await login("guest@example.com", "Navneet");
+      handleClose();
+    } catch (err) {
+      setError("Guest login failed.");
+    }
   };
 
   return (
-    <div className="auth-modal-overlay" onClick={() => setIsAuthOpen(false)}>
+    <div className="auth-modal-overlay" onClick={handleClose}>
       <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
         {/* Banner Graphic on Modal Top */}
         <div className="auth-modal-banner">
@@ -42,15 +74,21 @@ export const AuthModal = () => {
         </div>
 
         {/* Close Button */}
-        <button className="auth-close-btn" onClick={() => setIsAuthOpen(false)}>
+        <button
+          className="auth-close-btn"
+          onClick={handleClose}
+          aria-label="Close modal"
+        >
           &times;
         </button>
 
         {/* Auth Body */}
         <div className="auth-modal-body">
-          <h4>{isRegistering ? 'Sign Up to ShopPulse' : 'Login to ShopPulse'}</h4>
+          <h4>
+            {isRegistering ? "Sign Up to ShopPulse" : "Login to ShopPulse"}
+          </h4>
           {error && <div className="auth-error-msg">{error}</div>}
-          
+
           <form onSubmit={handleSubmit} className="auth-form">
             {isRegistering && (
               <div className="form-group">
@@ -86,7 +124,7 @@ export const AuthModal = () => {
             </div>
 
             <button type="submit" className="auth-submit-btn">
-              {isRegistering ? 'REGISTER' : 'LOGIN'}
+              {isRegistering ? "REGISTER" : "LOGIN"}
             </button>
           </form>
 
@@ -94,15 +132,25 @@ export const AuthModal = () => {
           <div className="quick-login-divider">
             <span>OR</span>
           </div>
-          <button className="quick-login-btn" onClick={handleQuickLogin}>
+          <button
+            type="button"
+            className="quick-login-btn"
+            onClick={handleQuickLogin}
+          >
             ⚡ QUICK GUEST LOGIN
           </button>
 
           {/* Toggle Register/Login */}
           <p className="auth-toggle-link">
-            {isRegistering ? 'Already have an account?' : 'New to ShopPulse?'}
-            <button onClick={() => { setIsRegistering(!isRegistering); setError(''); }}>
-              {isRegistering ? ' Login here' : ' Create an account'}
+            {isRegistering ? "Already have an account?" : "New to ShopPulse?"}
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegistering(!isRegistering);
+                resetForm();
+              }}
+            >
+              {isRegistering ? " Login here" : " Create an account"}
             </button>
           </p>
         </div>
